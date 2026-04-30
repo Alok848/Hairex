@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Luxury Barber Booking</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-900 text-white">
+
+  <div class="min-h-screen flex flex-col items-center justify-center p-4">
+    <h1 class="text-3xl font-bold mb-6">💈 Luxury Barber Booking</h1>
+
+    <div class="bg-gray-800 p-6 rounded-2xl shadow-xl w-full max-w-md">
+      <input id="name" type="text" placeholder="Enter your name" class="w-full p-3 mb-4 rounded-lg text-black" />
+
+      <select id="slot" class="w-full p-3 mb-4 rounded-lg text-black">
+        <option value="">Select Time Slot</option>
+      </select>
+
+      <button onclick="bookSlot()" class="w-full bg-green-500 hover:bg-green-600 p-3 rounded-lg font-semibold">
+        Book Now
+      </button>
+
+      <p id="message" class="mt-4 text-center"></p>
+    </div>
+
+    <div class="mt-8 w-full max-w-md">
+      <h2 class="text-xl mb-2">📋 Booking List</h2>
+      <ul id="list" class="bg-gray-800 p-4 rounded-xl"></ul>
+    </div>
+  </div>
+
+<script>
+  const slots = [];
+  const startHour = 10;
+  const endHour = 20;
+  const interval = 10; // minutes
+
+  function generateSlots() {
+    for (let h = startHour; h < endHour; h++) {
+      for (let m = 0; m < 60; m += interval) {
+        let time = `${h.toString().padStart(2,'0')}:${m.toString().padStart(2,'0')}`;
+        slots.push({ time, booked: false, name: '' });
+      }
+    }
+
+    const select = document.getElementById('slot');
+    slots.forEach((s, i) => {
+      let opt = document.createElement('option');
+      opt.value = i;
+      opt.textContent = s.time;
+      select.appendChild(opt);
+    });
+  }
+
+  function bookSlot() {
+    const name = document.getElementById('name').value;
+    const index = document.getElementById('slot').value;
+    const msg = document.getElementById('message');
+
+    if (!name || index === "") {
+      msg.textContent = "Please enter name & select slot";
+      return;
+    }
+
+    if (slots[index].booked) {
+      msg.textContent = "Slot already booked";
+      return;
+    }
+
+    slots[index].booked = true;
+    slots[index].name = name;
+
+    msg.textContent = `Booked for ${name} at ${slots[index].time}`;
+    updateList();
+  }
+
+  function updateList() {
+    const list = document.getElementById('list');
+    list.innerHTML = '';
+
+    slots.forEach(s => {
+      if (s.booked) {
+        let li = document.createElement('li');
+        li.textContent = `${s.time} - ${s.name}`;
+        list.appendChild(li);
+      }
+    });
+  }
+
+  generateSlots();
+</script>
+
+</body>
+</html>
